@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2017 Kia Sorento — Vehicle Assessment</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f1117;
+      color: #e8eaf0;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1d26 0%, #12151e 100%);
+      border-bottom: 1px solid #2a2d3a;
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header-left h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .header-left h1 span {
+      color: #c0392b;
+    }
+
+    .header-left p {
+      font-size: 0.9rem;
+      color: #7a7f96;
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #1e2130;
+      border: 1px solid #2e3245;
+      border-radius: 8px;
+      padding: 10px 18px;
+      text-align: center;
+    }
+
+    .badge .label {
+      font-size: 0.7rem;
+      color: #7a7f96;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: block;
+    }
+
+    .badge .value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* ── Main Carousel ── */
+    .carousel-section {
+      padding: 32px 40px 0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .main-viewer {
+      position: relative;
+      background: #12151e;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      border: 1px solid #2a2d3a;
+    }
+
+    .main-viewer img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #0f1117;
+      display: block;
+      transition: opacity 0.25s ease;
+    }
+
+    .main-viewer img.loading {
+      opacity: 0.4;
+    }
+
+    /* Nav arrows */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.65);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #fff;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      z-index: 10;
+      user-select: none;
+    }
+
+    .nav-btn:hover { background: rgba(192,57,43,0.8); }
+    .nav-btn.prev { left: 14px; }
+    .nav-btn.next { right: 14px; }
+
+    /* Image counter */
+    .counter {
+      position: absolute;
+      bottom: 14px;
+      right: 18px;
+      background: rgba(0,0,0,0.6);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      color: #ccc;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Thumbnail Strip ── */
+    .thumb-strip-wrap {
+      padding: 16px 0 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .thumb-strip {
+      display: flex;
+      gap: 8px;
+      padding-bottom: 4px;
+    }
+
+    .thumb {
+      flex-shrink: 0;
+      width: 110px;
+      height: 74px;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color 0.2s, opacity 0.2s;
+      background: #1a1d26;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb:hover { opacity: 0.85; border-color: #555; }
+    .thumb.active { border-color: #c0392b; }
+
+    /* ── Info Section ── */
+    .info-section {
+      max-width: 1200px;
+      margin: 32px auto 0;
+      padding: 0 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .info-card {
+      background: #1a1d26;
+      border: 1px solid #2a2d3a;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .info-card h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #c0392b;
+      margin-bottom: 16px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #22263a;
+    }
+
+    .spec-row:last-child { border-bottom: none; }
+
+    .spec-row .spec-label {
+      font-size: 0.85rem;
+      color: #7a7f96;
+    }
+
+    .spec-row .spec-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e8eaf0;
+      text-align: right;
+    }
+
+    .note-text {
+      font-size: 0.85rem;
+      color: #7a7f96;
+      line-height: 1.7;
+    }
+
+    /* ── Footer ── */
+    footer {
+      max-width: 1200px;
+      margin: 32px auto;
+      padding: 20px 40px;
+      text-align: center;
+      color: #3a3f55;
+      font-size: 0.78rem;
+      border-top: 1px solid #1e2130;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 700px) {
+      header { padding: 20px; }
+      .header-left h1 { font-size: 1.4rem; }
+      .carousel-section { padding: 20px 16px 0; }
+      .info-section { grid-template-columns: 1fr; padding: 0 16px; }
+      .nav-btn { width: 40px; height: 40px; font-size: 1.1rem; }
+      .thumb { width: 84px; height: 56px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>2017 Kia <span>Sorento</span></h1>
+    <p>Vehicle Condition Assessment</p>
+  </div>
+  <div class="badge-row">
+    <div class="badge">
+      <span class="label">Year</span>
+      <span class="value">2017</span>
+    </div>
+    <div class="badge">
+      <span class="label">Odometer</span>
+      <span class="value">125,512 mi</span>
+    </div>
+    <div class="badge">
+      <span class="label">Photos</span>
+      <span class="value">18</span>
+    </div>
+  </div>
+</header>
+
+<div class="carousel-section">
+  <div class="main-viewer">
+    <img id="mainImg" src="" alt="Vehicle photo" />
+    <button class="nav-btn prev" onclick="navigate(-1)">&#8592;</button>
+    <button class="nav-btn next" onclick="navigate(1)">&#8594;</button>
+    <div class="counter"><span id="counterText">1 / 18</span></div>
+  </div>
+
+  <div class="thumb-strip-wrap">
+    <div class="thumb-strip" id="thumbStrip"></div>
+  </div>
+</div>
+
+<div class="info-section">
+  <div class="info-card">
+    <h2>Vehicle Specifications</h2>
+    <div class="spec-row">
+      <span class="spec-label">Make</span>
+      <span class="spec-value">Kia</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Model</span>
+      <span class="spec-value">Sorento</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Year</span>
+      <span class="spec-value">2017</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Odometer</span>
+      <span class="spec-value">125,512 miles</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Body Style</span>
+      <span class="spec-value">SUV / Crossover</span>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <h2>Assessment Notes</h2>
+    <p class="note-text">
+      This page has been prepared to assist with dealer evaluation of the vehicle.
+      All 18 photographs were taken to document current condition, including
+      exterior panels, interior, and mechanical access points. Please browse
+      through the full image set using the carousel above before making an
+      assessment offer.
+    </p>
+  </div>
+</div>
+
+<footer>
+  Vehicle assessment reference page &mdash; 2017 Kia Sorento &mdash; 125,512 miles
+</footer>
+
+<script>
+  const images = [
+    "IMG_5582.jpeg",
+    "IMG_5583.jpeg",
+    "IMG_5584.jpeg",
+    "IMG_5585.jpeg",
+    "IMG_5586.jpeg",
+    "IMG_5587.jpeg",
+    "IMG_5588.jpeg",
+    "IMG_5589.jpeg",
+    "IMG_5590.jpeg",
+    "IMG_5591.jpeg",
+    "IMG_5593.jpeg",
+    "IMG_5594.jpeg",
+    "IMG_5595.jpeg",
+    "IMG_5596.jpeg",
+    "IMG_5598.jpeg",
+    "IMG_5599.jpeg",
+    "IMG_5600.jpeg",
+    "IMG_5601.jpeg"
+  ];
+
+  function imgUrl(filename) {
+    return filename;
+  }
+
+  let current = 0;
+  const mainImg = document.getElementById("mainImg");
+  const counterText = document.getElementById("counterText");
+  const thumbStrip = document.getElementById("thumbStrip");
+
+  // Build thumbnails
+  images.forEach((filename, i) => {
+    const div = document.createElement("div");
+    div.className = "thumb" + (i === 0 ? " active" : "");
+    div.innerHTML = `<img src="${imgUrl(filename)}" alt="${filename}" loading="lazy" />`;
+    div.addEventListener("click", () => goTo(i));
+    thumbStrip.appendChild(div);
+  });
+
+  function goTo(index) {
+    current = (index + images.length) % images.length;
+    mainImg.classList.add("loading");
+    const newSrc = imgUrl(images[current]);
+    const temp = new Image();
+    temp.onload = () => {
+      mainImg.src = newSrc;
+      mainImg.classList.remove("loading");
+    };
+    temp.onerror = () => {
+      mainImg.src = newSrc;
+      mainImg.classList.remove("loading");
+    };
+    temp.src = newSrc;
+
+    counterText.textContent = `${current + 1} / ${images.length}`;
+
+    // Update active thumbnail
+    document.querySelectorAll(".thumb").forEach((t, i) => {
+      t.classList.toggle("active", i === current);
+    });
+
+    // Scroll thumbnail into view
+    const thumbs = document.querySelectorAll(".thumb");
+    thumbs[current].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }
+
+  function navigate(dir) {
+    goTo(current + dir);
+  }
+
+  // Keyboard navigation
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") navigate(-1);
+    if (e.key === "ArrowRight") navigate(1);
+  });
+
+  // Touch swipe support
+  let touchStartX = 0;
+  const viewer = document.querySelector(".main-viewer");
+  viewer.addEventListener("touchstart", e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  viewer.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 40) navigate(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  // Init
+  goTo(0);
+</script>
+</body>
+</html>
